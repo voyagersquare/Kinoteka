@@ -1,0 +1,47 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Palette: Classic Philips TX Brushed Silver Light Theme -->
+    <Color x:Key="WindowBgColor">#DCE1E7</Color>
+    <Color x:Key="SurfaceColor">#F3F5F8</Color>
+    <Color x:Key="SurfaceAltColor">#E6EBF0</Color>
+    <Color x:Key="CardBorderColor">#C2CBD5</Color>
+    <Color x:Key="TextPrimaryColor">#1A2029</Color>
+    <Color x:Key="TextSecondaryColor">#525E6E</Color>
+    <Color x:Key="AccentColor">#1E6FD9</Color>
+    <Color x:Key="AccentHoverColor">#155BB5</Color>
+    <Color x:Key="OverlayBgColor">#DDF5F7FA</Color>
+    <Color x:Key="OverlayTextColor">#171C24</Color>
+    <Color x:Key="OverlaySubtleColor">#526072</Color>
+    <Color x:Key="OverlayBorderColor">#66A0AEBE</Color>
+    <Color x:Key="TitleBarBgColor">#8D949C</Color>
+    <Color x:Key="TitleBarTextColor">#FFFFFF</Color>
+    <Color x:Key="DangerColor">#C93333</Color>
+
+    <SolidColorBrush x:Key="WindowBgBrush" Color="{StaticResource WindowBgColor}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="{StaticResource SurfaceAltColor}" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="{StaticResource CardBorderColor}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}" />
+    <SolidColorBrush x:Key="OverlayBgBrush" Color="{StaticResource OverlayBgColor}" />
+    <SolidColorBrush x:Key="OverlayTextBrush" Color="{StaticResource OverlayTextColor}" />
+    <SolidColorBrush x:Key="OverlaySubtleBrush" Color="{StaticResource OverlaySubtleColor}" />
+    <SolidColorBrush x:Key="OverlayBorderBrush" Color="{StaticResource OverlayBorderColor}" />
+    <SolidColorBrush x:Key="TitleBarBgBrush" Color="{StaticResource TitleBarBgColor}" />
+    <SolidColorBrush x:Key="TitleBarTextBrush" Color="{StaticResource TitleBarTextColor}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+
+    <!-- Blender-rendered Light Philips TX-12 3D CRT TV Assets -->
+    <BitmapImage x:Key="TvPanelImage" UriSource="pack://application:,,,/Assets/TV/tv_panel_light.png" />
+    <BitmapImage x:Key="TvBezelTopImage" UriSource="pack://application:,,,/Assets/TV/tv_bezel_top_light.png" />
+    <BitmapImage x:Key="TvBezelBottomImage" UriSource="pack://application:,,,/Assets/TV/tv_bezel_bottom_light.png" />
+    <BitmapImage x:Key="TvBezelLeftImage" UriSource="pack://application:,,,/Assets/TV/tv_bezel_left_light.png" />
+    <BitmapImage x:Key="TvBezelRightImage" UriSource="pack://application:,,,/Assets/TV/tv_bezel_right_light.png" />
+    <BitmapImage x:Key="TvCrtMaskImage" UriSource="pack://application:,,,/Assets/TV/tv_crt_mask_light.png" />
+    <BitmapImage x:Key="KnobLargeImage" UriSource="pack://application:,,,/Assets/TV/knob_large_light.png" />
+    <BitmapImage x:Key="KnobSmallImage" UriSource="pack://application:,,,/Assets/TV/knob_small_light.png" />
+
+</ResourceDictionary>

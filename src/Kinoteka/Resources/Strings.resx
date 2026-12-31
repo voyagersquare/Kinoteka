@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="AppTitle" xml:space="preserve"><value>Kinoteka</value></data>
+  <data name="AppSubtitle" xml:space="preserve"><value>Retro CRT Video Player</value></data>
+  <data name="MenuOpenFile" xml:space="preserve"><value>Otvori datoteku...</value></data>
+  <data name="MenuOpenFiles" xml:space="preserve"><value>Otvori više datoteka...</value></data>
+  <data name="MenuOpenFolder" xml:space="preserve"><value>Otvori mapu...</value></data>
+  <data name="MenuOpenSubtitle" xml:space="preserve"><value>Učitaj titlove...</value></data>
+  <data name="MenuRecentFiles" xml:space="preserve"><value>Nedavno otvoreno</value></data>
+  <data name="MenuClearRecent" xml:space="preserve"><value>Očisti nedavne</value></data>
+  <data name="MenuNoRecent" xml:space="preserve"><value>Nema nedavnih datoteka</value></data>
+  <data name="MenuSettings" xml:space="preserve"><value>Postavke</value></data>
+  <data name="MenuExit" xml:space="preserve"><value>Izlaz</value></data>
+
+  <data name="BtnPlay" xml:space="preserve"><value>Reproduciraj (Space)</value></data>
+  <data name="BtnPause" xml:space="preserve"><value>Pauziraj (Space)</value></data>
+  <data name="BtnStop" xml:space="preserve"><value>Zaustavi</value></data>
+  <data name="BtnPrevious" xml:space="preserve"><value>Prethodni (P)</value></data>
+  <data name="BtnNext" xml:space="preserve"><value>Sljedeći (N)</value></data>
+  <data name="BtnSeekBack" xml:space="preserve"><value>Natrag 10 s (Lijevo)</value></data>
+  <data name="BtnSeekForward" xml:space="preserve"><value>Naprijed 10 s (Desno)</value></data>
+  <data name="BtnMute" xml:space="preserve"><value>Utišaj / Uključi zvuk (M)</value></data>
+  <data name="BtnFullscreen" xml:space="preserve"><value>Cijeli zaslon (F)</value></data>
+  <data name="BtnExitFullscreen" xml:space="preserve"><value>Izlaz iz cijelog zaslona (Esc)</value></data>
+  <data name="BtnPlaylist" xml:space="preserve"><value>Playlista</value></data>
+  <data name="BtnSubtitles" xml:space="preserve"><value>Titlovi</value></data>
+  <data name="BtnAudio" xml:space="preserve"><value>Audio zapis</value></data>
+  <data name="BtnSnapshot" xml:space="preserve"><value>Snimka kadra u PNG (S)</value></data>
+  <data name="BtnAlwaysOnTop" xml:space="preserve"><value>Uvijek na vrhu</value></data>
+  <data name="BtnMiniMode" xml:space="preserve"><value>Mali prozor</value></data>
+  <data name="BtnThemeToggle" xml:space="preserve"><value>Promijeni temu (Svijetla / Tamna)</value></data>
+  <data name="BtnSpeed" xml:space="preserve"><value>Brzina reprodukcije</value></data>
+
+  <data name="PlaylistTitle" xml:space="preserve"><value>Playlista</value></data>
+  <data name="PlaylistEmpty" xml:space="preserve"><value>Playlista je prazna. Povucite datoteke ili kliknite Otvori.</value></data>
+  <data name="PlaylistAddFiles" xml:space="preserve"><value>Dodaj</value></data>
+  <data name="PlaylistAddFolder" xml:space="preserve"><value>Mapa</value></data>
+  <data name="PlaylistSaveM3u" xml:space="preserve"><value>Spremi M3U</value></data>
+  <data name="PlaylistLoadM3u" xml:space="preserve"><value>Učitaj M3U</value></data>
+  <data name="PlaylistClear" xml:space="preserve"><value>Očisti</value></data>
+  <data name="PlaylistMoveUp" xml:space="preserve"><value>Pomakni gore</value></data>
+  <data name="PlaylistMoveDown" xml:space="preserve"><value>Pomakni dolje</value></data>
+  <data name="PlaylistRemove" xml:space="preserve"><value>Ukloni</value></data>
+  <data name="RepeatOff" xml:space="preserve"><value>Ponavljanje: Isključeno</value></data>
+  <data name="RepeatOne" xml:space="preserve"><value>Ponavljanje: Jedan</value></data>
+  <data name="RepeatAll" xml:space="preserve"><value>Ponavljanje: Sve</value></data>
+  <data name="ShuffleOn" xml:space="preserve"><value>Nasumično: Uključeno</value></data>
+  <data name="ShuffleOff" xml:space="preserve"><value>Nasumično: Isključeno</value></data>
+
+  <data name="WelcomeTitle" xml:space="preserve"><value>KINOTEKA</value></data>
+  <data name="WelcomeHint" xml:space="preserve"><value>Povucite video ili audio datoteku ovdje ili odaberite datoteku za reprodukciju</value></data>
+  <data name="DropHint" xml:space="preserve"><value>Ispustite datoteke ili mapu za reprodukciju</value></data>
+  <data name="AudioOnlyLabel" xml:space="preserve"><value>AUDIO REPRODUKCIJA</value></data>
+
+  <data name="SubtitlesNone" xml:space="preserve"><value>Isključeno (bez titlova)</value></data>
+  <data name="SubtitlesSizeLabel" xml:space="preserve"><value>Veličina titla</value></data>
+  <data name="SubtitlesDelayLabel" xml:space="preserve"><value>Kašnjenje titla</value></data>
+  <data name="SubtitlesEncodingLabel" xml:space="preserve"><value>Kodiranje znakova</value></data>
+  <data name="SubtitlesResetDelay" xml:space="preserve"><value>Poništi kašnjenje</value></data>
+  <data name="AudioTrackLabel" xml:space="preserve"><value>Audio zapis</value></data>
+  <data name="AudioTrackNone" xml:space="preserve"><value>Nema dostupnih audio zapisa</value></data>
+
+  <data name="EncodingAuto" xml:space="preserve"><value>Automatski (UTF-8 / Windows-1250)</value></data>
+  <data name="EncodingUtf8" xml:space="preserve"><value>UTF-8</value></data>
+  <data name="EncodingWin1250" xml:space="preserve"><value>Windows-1250 (Srednjoeuropski)</value></data>
+
+  <data name="SettingsTitle" xml:space="preserve"><value>Postavke — Kinoteka</value></data>
+  <data name="SettingsSectionAppearance" xml:space="preserve"><value>Izgled i sučelje</value></data>
+  <data name="SettingsSectionPlayback" xml:space="preserve"><value>Reprodukcija i dekodiranje</value></data>
+  <data name="SettingsSectionSubtitles" xml:space="preserve"><value>Titlovi</value></data>
+  <data name="SettingsSectionSnapshots" xml:space="preserve"><value>Snimke zaslona</value></data>
+  <data name="SettingsThemeLabel" xml:space="preserve"><value>Tema sučelja</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Svijetla (Klasični Philips TX srebrni)</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Tamna (Antracit noćni studio)</value></data>
+  <data name="SettingsHardwareDecoding" xml:space="preserve"><value>Omogući hardversko dekodiranje videa (D3D11 / DXVA)</value></data>
+  <data name="SettingsHardwareDecodingHint" xml:space="preserve"><value>Isključite ako primijetite zastajkivanje ili artefakte na starijim grafičkim karticama.</value></data>
+  <data name="SettingsResumePlayback" xml:space="preserve"><value>Nastavi reprodukciju od mjesta gdje je video zaustavljen</value></data>
+  <data name="SettingsAutoLoadSubtitles" xml:space="preserve"><value>Automatski učitaj vanjski titl istog imena iz iste mape</value></data>
+  <data name="SettingsAlwaysOnTop" xml:space="preserve"><value>Prozor uvijek na vrhu</value></data>
+  <data name="SettingsSnapshotFolder" xml:space="preserve"><value>Mapa za PNG snimke kadra</value></data>
+  <data name="SettingsBrowse" xml:space="preserve"><value>Odaberi...</value></data>
+  <data name="SettingsSave" xml:space="preserve"><value>Spremi</value></data>
+  <data name="SettingsCancel" xml:space="preserve"><value>Odustani</value></data>
+  <data name="SettingsResetDefaults" xml:space="preserve"><value>Vrati zadano</value></data>
+
+  <data name="OsdPlay" xml:space="preserve"><value>Reprodukcija</value></data>
+  <data name="OsdPause" xml:space="preserve"><value>Pauza</value></data>
+  <data name="OsdStop" xml:space="preserve"><value>Zaustavljeno</value></data>
+  <data name="OsdMuted" xml:space="preserve"><value>Zvuk utišan</value></data>
+  <data name="OsdVolumeFormat" xml:space="preserve"><value>Glasnoća: {0}%</value></data>
+  <data name="OsdSpeedFormat" xml:space="preserve"><value>Brzina: {0:0.##}x</value></data>
+  <data name="OsdSeekFormat" xml:space="preserve"><value>Premotavanje: {0}</value></data>
+  <data name="OsdSubtitleLoaded" xml:space="preserve"><value>Titl učitan: {0}</value></data>
+  <data name="OsdSubtitleDelay" xml:space="preserve"><value>Kašnjenje titla: {0:+#;-#;0} ms</value></data>
+  <data name="OsdSubtitleSize" xml:space="preserve"><value>Veličina titla: {0}%</value></data>
+  <data name="OsdSnapshotSaved" xml:space="preserve"><value>Snimka spremljena: {0}</value></data>
+  <data name="OsdSnapshotFailed" xml:space="preserve"><value>Nije moguće spremiti snimku kadra.</value></data>
+  <data name="OsdPlaylistSaved" xml:space="preserve"><value>Playlista spremljena: {0}</value></data>
+  <data name="OsdResumedFrom" xml:space="preserve"><value>Nastavljeno od {0}</value></data>
+  <data name="OsdHwDecOn" xml:space="preserve"><value>Hardversko dekodiranje: Uključeno</value></data>
+  <data name="OsdHwDecOff" xml:space="preserve"><value>Hardversko dekodiranje: Isključeno</value></data>
+
+  <data name="ErrorTitle" xml:space="preserve"><value>Greška pri reprodukciji</value></data>
+  <data name="ErrorFileNotFound" xml:space="preserve"><value>Datoteka nije pronađena ili je premještena: {0}</value></data>
+  <data name="ErrorUnsupportedFormat" xml:space="preserve"><value>Nepodržan format datoteke: {0}</value></data>
+  <data name="ErrorCorruptedOrUnplayable" xml:space="preserve"><value>Datoteka je oštećena, prazna ili se ne može reproducirati: {0}</value></data>
+  <data name="ErrorNoMediaInFolder" xml:space="preserve"><value>U odabranoj mapi nisu pronađene podržane video ili audio datoteke.</value></data>
+  <data name="ErrorSubtitleLoadFailed" xml:space="preserve"><value>Nije moguće učitati datoteku titla: {0}</value></data>
+  <data name="ErrorClose" xml:space="preserve"><value>Zatvori</value></data>
+
+  <data name="KnobChannelTooltip" xml:space="preserve"><value>Birač kanala / Playlist (klik ili kotačić miša: sljedeći / prethodni)</value></data>
+  <data name="KnobSpeedTooltip" xml:space="preserve"><value>Brzina reprodukcije 0.25x – 2.0x (kotačić miša ili povlačenje)</value></data>
+  <data name="KnobSubSizeTooltip" xml:space="preserve"><value>Veličina titla 50% – 200% (kotačić miša ili povlačenje)</value></data>
+  <data name="KnobVolumeTooltip" xml:space="preserve"><value>Glasnoća 0–100% (kotačić miša / povlačenje, klik za utišavanje)</value></data>
+
+  <data name="FilterMediaFiles" xml:space="preserve"><value>Podržani mediji (*.mp4;*.mkv;*.avi;*.mov;*.wmv;*.webm;*.flv;*.mp3;*.wav;*.flac)|*.mp4;*.mkv;*.avi;*.mov;*.wmv;*.webm;*.flv;*.mp3;*.wav;*.flac|Video datoteke (*.mp4;*.mkv;*.avi;*.mov;*.wmv;*.webm;*.flv)|*.mp4;*.mkv;*.avi;*.mov;*.wmv;*.webm;*.flv|Audio datoteke (*.mp3;*.wav;*.flac)|*.mp3;*.wav;*.flac|Playliste (*.m3u;*.m3u8)|*.m3u;*.m3u8|Sve datoteke (*.*)|*.*</value></data>
+  <data name="FilterSubtitleFiles" xml:space="preserve"><value>Titlovi (*.srt;*.ass;*.vtt)|*.srt;*.ass;*.vtt|Sve datoteke (*.*)|*.*</value></data>
+  <data name="FilterM3uFiles" xml:space="preserve"><value>M3U playlista (*.m3u)|*.m3u|M3U8 playlista (*.m3u8)|*.m3u8</value></data>
+</root>

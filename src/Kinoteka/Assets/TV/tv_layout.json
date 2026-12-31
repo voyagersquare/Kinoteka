@@ -1,0 +1,28 @@
+{
+  "panel_width_px": 374,
+  "panel_height_px": 1606,
+  "knob_large": {
+    "cx": 0.48824,
+    "cy": 0.17945,
+    "diameter_w": 0.55294,
+    "diameter_h": 0.12877
+  },
+  "knob_small_1": {
+    "cx": 0.48824,
+    "cy": 0.70274,
+    "diameter_w": 0.3,
+    "diameter_h": 0.06986
+  },
+  "knob_small_2": {
+    "cx": 0.48824,
+    "cy": 0.79315,
+    "diameter_w": 0.3,
+    "diameter_h": 0.06986
+  },
+  "knob_small_3": {
+    "cx": 0.48824,
+    "cy": 0.88356,
+    "diameter_w": 0.3,
+    "diameter_h": 0.06986
+  }
+}

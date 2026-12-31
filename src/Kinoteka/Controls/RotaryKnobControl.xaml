@@ -1,0 +1,31 @@
+<UserControl x:Class="Kinoteka.Controls.RotaryKnobControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="RootKnob"
+             Cursor="Hand"
+             Focusable="False"
+             Background="Transparent">
+    <Grid>
+        <!-- Subtle tactile hover halo -->
+        <Ellipse x:Name="HoverHalo"
+                 Margin="-4"
+                 Stroke="{DynamicResource AccentBrush}"
+                 StrokeThickness="2"
+                 Opacity="0"
+                 IsHitTestVisible="False">
+            <Ellipse.Effect>
+                <BlurEffect Radius="6" />
+            </Ellipse.Effect>
+        </Ellipse>
+
+        <!-- Blender-rendered 3D rotary knob sprite -->
+        <Image Source="{Binding KnobImage, ElementName=RootKnob}"
+               Stretch="Uniform"
+               RenderOptions.BitmapScalingMode="HighQuality"
+               RenderTransformOrigin="0.5,0.5">
+            <Image.RenderTransform>
+                <RotateTransform Angle="{Binding VisualAngle, ElementName=RootKnob}" />
+            </Image.RenderTransform>
+        </Image>
+    </Grid>
+</UserControl>

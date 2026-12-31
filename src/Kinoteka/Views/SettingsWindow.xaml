@@ -1,0 +1,194 @@
+<Window x:Class="Kinoteka.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:Kinoteka.Controls"
+        Title="{ctrl:Loc Key=SettingsTitle}"
+        Width="520"
+        Height="560"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SurfaceBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+            <StackPanel>
+                <!-- Appearance -->
+                <TextBlock Text="{ctrl:Loc Key=SettingsSectionAppearance}"
+                           FontSize="14"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource AccentBrush}"
+                           Margin="0,0,0,8" />
+
+                <Border Background="{DynamicResource SurfaceAltBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12"
+                        Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{ctrl:Loc Key=SettingsThemeLabel}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,0,0,5" />
+                        <ComboBox ItemsSource="{Binding ThemeOptions}"
+                                  SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                                  DisplayMemberPath="Label"
+                                  Padding="8,5"
+                                  Margin="0,0,0,10" />
+                        <CheckBox Content="{ctrl:Loc Key=SettingsAlwaysOnTop}"
+                                  IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"
+                                  Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Playback & Hardware Decoding -->
+                <TextBlock Text="{ctrl:Loc Key=SettingsSectionPlayback}"
+                           FontSize="14"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource AccentBrush}"
+                           Margin="0,0,0,8" />
+
+                <Border Background="{DynamicResource SurfaceAltBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12"
+                        Margin="0,0,0,14">
+                    <StackPanel>
+                        <CheckBox Content="{ctrl:Loc Key=SettingsHardwareDecoding}"
+                                  IsChecked="{Binding HardwareDecoding, Mode=TwoWay}"
+                                  Foreground="{DynamicResource TextPrimaryBrush}"
+                                  FontWeight="SemiBold" />
+                        <TextBlock Text="{ctrl:Loc Key=SettingsHardwareDecodingHint}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="22,3,0,10" />
+                        <CheckBox Content="{ctrl:Loc Key=SettingsResumePlayback}"
+                                  IsChecked="{Binding ResumeLastPosition, Mode=TwoWay}"
+                                  Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Subtitles -->
+                <TextBlock Text="{ctrl:Loc Key=SettingsSectionSubtitles}"
+                           FontSize="14"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource AccentBrush}"
+                           Margin="0,0,0,8" />
+
+                <Border Background="{DynamicResource SurfaceAltBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12"
+                        Margin="0,0,0,14">
+                    <StackPanel>
+                        <CheckBox Content="{ctrl:Loc Key=SettingsAutoLoadSubtitles}"
+                                  IsChecked="{Binding AutoLoadSubtitles, Mode=TwoWay}"
+                                  Foreground="{DynamicResource TextPrimaryBrush}"
+                                  Margin="0,0,0,10" />
+
+                        <TextBlock Text="{ctrl:Loc Key=SubtitlesEncodingLabel}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,0,0,5" />
+                        <ComboBox ItemsSource="{Binding EncodingOptions}"
+                                  SelectedItem="{Binding SelectedEncoding, Mode=TwoWay}"
+                                  DisplayMemberPath="Label"
+                                  Padding="8,5"
+                                  Margin="0,0,0,10" />
+
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="{Binding SubtitleSizeDisplay}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="{ctrl:Loc Key=SubtitlesSizeLabel}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </DockPanel>
+                        <Slider Style="{StaticResource ModernSliderStyle}"
+                                Minimum="50"
+                                Maximum="200"
+                                TickFrequency="10"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding SubtitleSizePercent, Mode=TwoWay}"
+                                Margin="0,0,0,10" />
+
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="{Binding SubtitleDelayDisplay}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="{ctrl:Loc Key=SubtitlesDelayLabel}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </DockPanel>
+                        <Slider Style="{StaticResource ModernSliderStyle}"
+                                Minimum="-5000"
+                                Maximum="5000"
+                                TickFrequency="100"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding SubtitleDelayMs, Mode=TwoWay}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Snapshots -->
+                <TextBlock Text="{ctrl:Loc Key=SettingsSectionSnapshots}"
+                           FontSize="14"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource AccentBrush}"
+                           Margin="0,0,0,8" />
+
+                <Border Background="{DynamicResource SurfaceAltBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="{ctrl:Loc Key=SettingsSnapshotFolder}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,0,0,5" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right"
+                                    Content="{ctrl:Loc Key=SettingsBrowse}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding BrowseSnapshotFolderCommand}"
+                                    Margin="8,0,0,0" />
+                            <TextBox Text="{Binding SnapshotDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Padding="8,5"
+                                     Background="{DynamicResource SurfaceBrush}"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     BorderBrush="{DynamicResource CardBorderBrush}" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer Buttons -->
+        <DockPanel Grid.Row="1" Margin="0,16,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left"
+                    Content="{ctrl:Loc Key=SettingsResetDefaults}"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Command="{Binding ResetDefaultsCommand}" />
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="{ctrl:Loc Key=SettingsCancel}"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Command="{Binding CancelCommand}"
+                        Margin="0,0,8,0" />
+                <Button Content="{ctrl:Loc Key=SettingsSave}"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding SaveCommand}" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>
