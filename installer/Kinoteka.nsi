@@ -54,8 +54,8 @@ Section "Kinoteka (glavna aplikacija)" SecMain
   SetShellVarContext all
   SetOutPath "$INSTDIR"
 
-  ; Copy complete self-contained .NET 10 + LibVLCSharp build
-  File /r "../publish/Kinoteka-win-x64/*.*"
+  ; Copy complete self-contained .NET 10 + LibVLCSharp win-x64 build (exclude unused x86/arm64 binaries)
+  File /r /x win-x86 /x win-arm64 /x *.pdb "../publish/Kinoteka-win-x64/*.*"
 
   ; Create Start Menu and Desktop shortcuts
   CreateDirectory "$SMPROGRAMS\${APP_NAME}"
