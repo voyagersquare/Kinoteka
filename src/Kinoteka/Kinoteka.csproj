@@ -17,6 +17,7 @@
     <Description>Kinoteka - moderni retro CRT video player za Windows 10 i 11 (64-bit)</Description>
     <NeutralResourcesLanguage>hr</NeutralResourcesLanguage>
     <LangVersion>latest</LangVersion>
+    <ApplicationIcon>Assets\Kinoteka.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\Kinoteka.ico" />
     <Resource Include="Assets\TV\*.png" />
     <Resource Include="Assets\TV\tv_layout.json" />
   </ItemGroup>

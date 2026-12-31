@@ -5,6 +5,7 @@
         xmlns:ctrl="clr-namespace:Kinoteka.Controls"
         xmlns:models="clr-namespace:Kinoteka.Models"
         Title="{Binding WindowTitle}"
+        Icon="pack://application:,,,/Assets/Kinoteka.ico"
         Width="1180"
         Height="780"
         MinWidth="460"
