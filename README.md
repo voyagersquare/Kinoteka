@@ -49,6 +49,7 @@ U prozor načinu rada prikazuje se 3D kućište televizora s interaktivnim rotir
 | `Esc` | Izlaz iz cijelog zaslona / zatvaranje otvorenog panela |
 | `M` | Utišaj / uključi zvuk |
 | `N` / `P` | Sljedeća / prethodna stavka na playlisti |
+| `L` | Prikaži / sakrij playlistu |
 | `S` | Snimka trenutnog kadra u PNG |
 
 ---

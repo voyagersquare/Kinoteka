@@ -11,7 +11,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>Kinoteka</AssemblyName>
     <RootNamespace>Kinoteka</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>Kinoteka</Product>
     <Company>Kinoteka</Company>
     <Description>Kinoteka - moderni retro CRT video player za Windows 10 i 11 (64-bit)</Description>

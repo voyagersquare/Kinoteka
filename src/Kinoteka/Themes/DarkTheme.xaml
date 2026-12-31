@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Palette: Anthracite Studio Dark Theme -->
-    <Color x:Key="WindowBgColor">#12151A</Color>
+    <Color x:Key="WindowBgColor">#181C22</Color>
     <Color x:Key="SurfaceColor">#1A1E25</Color>
     <Color x:Key="SurfaceAltColor">#232933</Color>
     <Color x:Key="CardBorderColor">#343C4A</Color>
@@ -10,10 +10,10 @@
     <Color x:Key="TextSecondaryColor">#9BA6B8</Color>
     <Color x:Key="AccentColor">#4DA3FF</Color>
     <Color x:Key="AccentHoverColor">#73B7FF</Color>
-    <Color x:Key="OverlayBgColor">#D812161D</Color>
+    <Color x:Key="OverlayBgColor">#E210141B</Color>
     <Color x:Key="OverlayTextColor">#F2F5FA</Color>
     <Color x:Key="OverlaySubtleColor">#9AA7BA</Color>
-    <Color x:Key="OverlayBorderColor">#554A5568</Color>
+    <Color x:Key="OverlayBorderColor">#38FFFFFF</Color>
     <Color x:Key="TitleBarBgColor">#232831</Color>
     <Color x:Key="TitleBarTextColor">#EEF2F8</Color>
     <Color x:Key="DangerColor">#EF5350</Color>
@@ -34,13 +34,20 @@
     <SolidColorBrush x:Key="TitleBarTextBrush" Color="{StaticResource TitleBarTextColor}" />
     <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
 
-    <!-- Blender-rendered Dark Anthracite Philips TX-12 3D CRT TV Assets -->
+    <!-- Seamless 9-slice Blender Philips TX-12 Dark Assets -->
     <BitmapImage x:Key="TvPanelImage" UriSource="pack://application:,,,/Assets/TV/tv_panel_dark.png" />
-    <BitmapImage x:Key="TvBezelTopImage" UriSource="pack://application:,,,/Assets/TV/tv_bezel_top_dark.png" />
-    <BitmapImage x:Key="TvBezelBottomImage" UriSource="pack://application:,,,/Assets/TV/tv_bezel_bottom_dark.png" />
-    <BitmapImage x:Key="TvBezelLeftImage" UriSource="pack://application:,,,/Assets/TV/tv_bezel_left_dark.png" />
-    <BitmapImage x:Key="TvBezelRightImage" UriSource="pack://application:,,,/Assets/TV/tv_bezel_right_dark.png" />
-    <BitmapImage x:Key="TvCrtMaskImage" UriSource="pack://application:,,,/Assets/TV/tv_crt_mask_dark.png" />
+    <BitmapImage x:Key="BezelTLImage" UriSource="pack://application:,,,/Assets/TV/bezel_tl_dark.png" />
+    <BitmapImage x:Key="BezelTCImage" UriSource="pack://application:,,,/Assets/TV/bezel_tc_dark.png" />
+    <BitmapImage x:Key="BezelTRImage" UriSource="pack://application:,,,/Assets/TV/bezel_tr_dark.png" />
+    <BitmapImage x:Key="BezelMLImage" UriSource="pack://application:,,,/Assets/TV/bezel_ml_dark.png" />
+    <BitmapImage x:Key="BezelMRImage" UriSource="pack://application:,,,/Assets/TV/bezel_mr_dark.png" />
+    <BitmapImage x:Key="BezelBLImage" UriSource="pack://application:,,,/Assets/TV/bezel_bl_dark.png" />
+    <BitmapImage x:Key="BezelBCImage" UriSource="pack://application:,,,/Assets/TV/bezel_bc_dark.png" />
+    <BitmapImage x:Key="BezelBRImage" UriSource="pack://application:,,,/Assets/TV/bezel_br_dark.png" />
+    <BitmapImage x:Key="CrtCornerTLImage" UriSource="pack://application:,,,/Assets/TV/crt_corner_tl_dark.png" />
+    <BitmapImage x:Key="CrtCornerTRImage" UriSource="pack://application:,,,/Assets/TV/crt_corner_tr_dark.png" />
+    <BitmapImage x:Key="CrtCornerBLImage" UriSource="pack://application:,,,/Assets/TV/crt_corner_bl_dark.png" />
+    <BitmapImage x:Key="CrtCornerBRImage" UriSource="pack://application:,,,/Assets/TV/crt_corner_br_dark.png" />
     <BitmapImage x:Key="KnobLargeImage" UriSource="pack://application:,,,/Assets/TV/knob_large_dark.png" />
     <BitmapImage x:Key="KnobSmallImage" UriSource="pack://application:,,,/Assets/TV/knob_small_dark.png" />
 

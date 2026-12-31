@@ -81,7 +81,7 @@
   <data name="BtnMute" xml:space="preserve"><value>Utišaj / Uključi zvuk (M)</value></data>
   <data name="BtnFullscreen" xml:space="preserve"><value>Cijeli zaslon (F)</value></data>
   <data name="BtnExitFullscreen" xml:space="preserve"><value>Izlaz iz cijelog zaslona (Esc)</value></data>
-  <data name="BtnPlaylist" xml:space="preserve"><value>Playlista</value></data>
+  <data name="BtnPlaylist" xml:space="preserve"><value>Playlista (L)</value></data>
   <data name="BtnSubtitles" xml:space="preserve"><value>Titlovi</value></data>
   <data name="BtnAudio" xml:space="preserve"><value>Audio zapis</value></data>
   <data name="BtnSnapshot" xml:space="preserve"><value>Snimka kadra u PNG (S)</value></data>

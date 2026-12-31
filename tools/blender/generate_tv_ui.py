@@ -233,10 +233,11 @@ def make_crt_bezel(name, material):
     outer_x0, outer_x1 = -4.67, 3.33
     outer_z0, outer_z1 = -3.31, 3.28
 
-    inner_cx = (-3.96 + 2.62) * 0.5  # -0.67
-    inner_cz = (-2.62 + 2.72) * 0.5  # +0.05
-    inner_rx = (2.62 - (-3.96)) * 0.5  # 3.29
-    inner_rz = (2.72 - (-2.62)) * 0.5  # 2.67
+    # Authentic sleek Philips TX-12 CRT opening: X in [-4.26, +2.90] (W=7.16), Z in [-2.68, +2.94] (H=5.62)
+    inner_cx = (-4.26 + 2.90) * 0.5  # -0.68
+    inner_cz = (-2.68 + 2.94) * 0.5  # +0.13
+    inner_rx = (2.90 - (-4.26)) * 0.5  # 3.58
+    inner_rz = (2.94 - (-2.68)) * 0.5  # 2.81
 
     base_angles = [(2.0 * math.pi * i) / 128 for i in range(128)]
     corner_angles = [
@@ -248,7 +249,7 @@ def make_crt_bezel(name, material):
     angles = sorted(base_angles + corner_angles)
     n_seg = len(angles)
 
-    def superellipse_pt(theta, rx, rz, power=7.5):
+    def superellipse_pt(theta, rx, rz, power=8.0):
         ct = math.cos(theta)
         st = math.sin(theta)
         x = math.copysign(abs(ct) ** (2.0 / power), ct) * rx
@@ -256,7 +257,6 @@ def make_crt_bezel(name, material):
         return x, z
 
     def outer_rect_pt(theta):
-        # Ray from inner center to outer rectangle border
         dx = math.cos(theta)
         dz = math.sin(theta)
         ts = []
@@ -271,37 +271,26 @@ def make_crt_bezel(name, material):
         t = min(t for t in ts if t > 0)
         return inner_cx + dx * t, inner_cz + dz * t
 
-    # 4 rings from outer front rim -> outer bevel -> mid funnel -> deep inner CRT glass edge
-    rings = []
-    # Ring 0: outer perimeter at Y=0.00
-    r0 = []
-    # Ring 1: outer recessed lip at Y=0.04
-    r1 = []
-    # Ring 2: funnel shoulder (wider superellipse) at Y=0.14
-    r2 = []
-    # Ring 3: inner CRT aperture opening at Y=0.58
-    r3 = []
-    # Ring 4: deep inner throat behind screen at Y=0.82
-    r4 = []
+    r0, r1, r2, r3, r4 = [], [], [], [], []
 
     for i in range(n_seg):
         th = angles[i]
         ox, oz = outer_rect_pt(th)
         r0.append(bm.verts.new((ox, 0.00, oz)))
 
-        # Slightly inset outer rim
-        ix1 = inner_cx + (ox - inner_cx) * 0.972
-        iz1 = inner_cz + (oz - inner_cz) * 0.968
-        r1.append(bm.verts.new((ix1, 0.05, iz1)))
+        # Crisp raised outer rectangular molding frame (just like the real Philips TX-12!)
+        ix1 = inner_cx + (ox - inner_cx) * 0.968
+        iz1 = inner_cz + (oz - inner_cz) * 0.964
+        r1.append(bm.verts.new((ix1, 0.06, iz1)))
 
-        sx2, sz2 = superellipse_pt(th, inner_rx * 1.075, inner_rz * 1.090, power=8.5)
+        sx2, sz2 = superellipse_pt(th, inner_rx * 1.055, inner_rz * 1.062, power=9.0)
         r2.append(bm.verts.new((inner_cx + sx2, 0.14, inner_cz + sz2)))
 
-        sx3, sz3 = superellipse_pt(th, inner_rx, inner_rz, power=7.2)
-        r3.append(bm.verts.new((inner_cx + sx3, 0.56, inner_cz + sz3)))
+        sx3, sz3 = superellipse_pt(th, inner_rx, inner_rz, power=7.6)
+        r3.append(bm.verts.new((inner_cx + sx3, 0.52, inner_cz + sz3)))
 
-        sx4, sz4 = superellipse_pt(th, inner_rx * 0.992, inner_rz * 0.992, power=7.2)
-        r4.append(bm.verts.new((inner_cx + sx4, 0.85, inner_cz + sz4)))
+        sx4, sz4 = superellipse_pt(th, inner_rx * 0.992, inner_rz * 0.992, power=7.6)
+        r4.append(bm.verts.new((inner_cx + sx4, 0.80, inner_cz + sz4)))
 
     rings = [r0, r1, r2, r3, r4]
     for rk in range(len(rings) - 1):

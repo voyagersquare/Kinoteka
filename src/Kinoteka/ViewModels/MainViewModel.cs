@@ -209,9 +209,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         else
             Playlist.AppendItems(items);
 
-        if (items.Count > 1 && !IsFullscreen && !IsMiniMode)
-            Playlist.IsOpen = true;
-
         if (shouldStartImmediately && Playlist.Items.Count > 0)
             await PlayPlaylistItemAsync(Playlist.Items[0]);
     }
@@ -226,8 +223,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         Playlist.ReplaceItems(items);
-        if (!IsFullscreen && !IsMiniMode)
-            Playlist.IsOpen = true;
         await PlayPlaylistItemAsync(Playlist.Items[0]);
     }
 
@@ -794,7 +789,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         SubtitleDelayMs = s.SubtitleDelayMs;
         CurrentTheme = s.Theme;
         AlwaysOnTop = s.AlwaysOnTop;
-        Playlist.LoadSettings(s.RepeatMode, s.IsShuffleEnabled, s.IsPlaylistOpen);
+        Playlist.LoadSettings(s.RepeatMode, s.IsShuffleEnabled, isOpen: false);
         _suppressKnobSync = false;
     }
 

@@ -6,10 +6,10 @@
         xmlns:models="clr-namespace:Kinoteka.Models"
         Title="{Binding WindowTitle}"
         Icon="pack://application:,,,/Assets/Kinoteka.ico"
-        Width="1180"
-        Height="780"
-        MinWidth="460"
-        MinHeight="320"
+        Width="1120"
+        Height="740"
+        MinWidth="560"
+        MinHeight="380"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="False"
@@ -24,158 +24,70 @@
         MouseMove="Window_MouseMove"
         Closing="Window_Closing">
 
-    <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="0"
-                      CornerRadius="0"
-                      GlassFrameThickness="0"
-                      ResizeBorderThickness="6" />
-    </WindowChrome.WindowChrome>
-
-    <Grid x:Name="RootLayout">
-        <Grid.RowDefinitions>
-            <!-- Compact custom title bar (collapses in Fullscreen) -->
-            <RowDefinition Height="Auto" />
-            <!-- Adaptive Philips TX-12 CRT TV + Side Playlist -->
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
-        <!-- Custom Title Bar (Hidden in Fullscreen) -->
-        <Border Grid.Row="0"
-                Height="34"
-                Background="{DynamicResource TitleBarBgBrush}"
-                Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}"
-                MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-            <DockPanel LastChildFill="True" Margin="10,0,6,0">
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="KINOTEKA"
-                               FontWeight="Bold"
-                               FontSize="12"
-                               Foreground="{DynamicResource TitleBarTextBrush}"
-                               VerticalAlignment="Center" />
-                    <TextBlock Text="  •  "
-                               Foreground="{DynamicResource TitleBarTextBrush}"
-                               Opacity="0.55"
-                               VerticalAlignment="Center"
-                               Visibility="{Binding HasActiveMedia, Converter={StaticResource BoolToVis}}" />
-                    <TextBlock Text="{Binding CurrentTitle}"
-                               FontSize="11.5"
-                               Foreground="{DynamicResource TitleBarTextBrush}"
-                               Opacity="0.92"
-                               MaxWidth="380"
-                               TextTrimming="CharacterEllipsis"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="📂"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Command="{Binding OpenFileDialogCommand}"
-                            ToolTip="{ctrl:Loc Key=MenuOpenFile}" />
-                    <Button Content="📁"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Command="{Binding OpenFolderDialogCommand}"
-                            ToolTip="{ctrl:Loc Key=MenuOpenFolder}" />
-                    <Button Content="🕒"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Command="{Binding ToggleRecentPanelCommand}"
-                            ToolTip="{ctrl:Loc Key=MenuRecentFiles}" />
-                    <Button Content="☰"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Command="{Binding Playlist.ToggleOpenCommand}"
-                            ToolTip="{ctrl:Loc Key=BtnPlaylist}" />
-                    <Button Content="⚙"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Command="{Binding OpenSettingsDialogCommand}"
-                            ToolTip="{ctrl:Loc Key=MenuSettings}" />
-                    <Border Width="1" Height="14" Background="#44FFFFFF" Margin="4,0" />
-                    <Button Content="🌓"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Command="{Binding ToggleThemeCommand}"
-                            ToolTip="{ctrl:Loc Key=BtnThemeToggle}" />
-                    <Button Content="📌"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Command="{Binding ToggleAlwaysOnTopCommand}"
-                            ToolTip="{ctrl:Loc Key=BtnAlwaysOnTop}" />
-                    <Button Content="⧉"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Command="{Binding ToggleMiniModeCommand}"
-                            ToolTip="{ctrl:Loc Key=BtnMiniMode}" />
-                    <Border Width="1" Height="14" Background="#44FFFFFF" Margin="4,0" />
-                    <Button Content="—"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Click="Minimize_Click" />
-                    <Button Content="☐"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Click="MaximizeRestore_Click" />
-                    <Button Content="✕"
-                            Style="{StaticResource TitleBarButtonStyle}"
-                            Click="Close_Click" />
-                </StackPanel>
-                <Border Background="Transparent" />
-            </DockPanel>
-        </Border>
-
-        <!-- Main Philips TX-12 Adaptive CRT TV Frame + Docked Side Playlist -->
-        <Grid x:Name="TvShellGrid" Grid.Row="1" SizeChanged="TvShellGrid_SizeChanged">
+    <Grid x:Name="RootLayout" Background="#000000">
+        <!-- Main Philips TX-12 Adaptive 9-Slice CRT TV + Optional Docked Playlist -->
+        <Grid x:Name="TvShellGrid" SizeChanged="TvShellGrid_SizeChanged" Background="#000000">
             <Grid.ColumnDefinitions>
-                <!-- Left + Center CRT Screen Housing (adapts to any window resolution) -->
+                <!-- Column 0: Seamless 9-slice CRT Housing + VideoView -->
                 <ColumnDefinition Width="*" />
-                <!-- Right Brushed-Silver Control Panel with Interactive Blender 3D Knobs (collapses in Fullscreen) -->
+                <!-- Column 1: Right Brushed-Silver Control Panel with Interactive Blender 3D Knobs (Vanishes in Fullscreen) -->
                 <ColumnDefinition Width="Auto" />
-                <!-- Docked Side Playlist Drawer (Windowed mode, outside VideoView for zero airspace conflict) -->
+                <!-- Column 2: Docked Playlist Drawer (Hidden by default; opened ONLY via L shortcut or ☰ button!) -->
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- Column 0: CRT Bezel Frame wrapping LibVLCSharp VideoView -->
+            <!-- Column 0: True 9-Slice 3D CRT Bezel wrapping LibVLCSharp VideoView -->
             <Grid Grid.Column="0" Background="#000000">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="BezelTopRow" Height="Auto" />
                     <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="BezelBottomRow" Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition x:Name="BezelLeftCol" Width="Auto" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition x:Name="BezelRightCol" Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Top TV Hood + Upper CRT Bezel (Vanishes in Fullscreen) -->
-                <Image x:Name="BezelTopImage"
-                       Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3"
-                       Source="{DynamicResource TvBezelTopImage}"
-                       Stretch="Fill"
-                       Height="88"
+                <!-- TOP ROW: TL Corner + Top Hood Center + TR Corner (Zero miter stretch, vanishes in Fullscreen!) -->
+                <Image x:Name="BezelTL" Grid.Row="0" Grid.Column="0"
+                       Source="{DynamicResource BezelTLImage}" Stretch="Fill"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}" />
+                <Image x:Name="BezelTC" Grid.Row="0" Grid.Column="1"
+                       Source="{DynamicResource BezelTCImage}" Stretch="Fill"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}" />
+                <Image x:Name="BezelTR" Grid.Row="0" Grid.Column="2"
+                       Source="{DynamicResource BezelTRImage}" Stretch="Fill"
                        RenderOptions.BitmapScalingMode="HighQuality"
                        Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}" />
 
-                <!-- Left Silver Rail + Left Charcoal Bezel (Vanishes in Fullscreen) -->
-                <Image x:Name="BezelLeftImage"
-                       Grid.Row="1" Grid.Column="0"
-                       Source="{DynamicResource TvBezelLeftImage}"
-                       Stretch="Fill"
-                       Width="96"
+                <!-- MIDDLE SIDE RAILS: ML Left Silver/Charcoal + MR Right Inner Seam (Vanishes in Fullscreen!) -->
+                <Image x:Name="BezelML" Grid.Row="1" Grid.Column="0"
+                       Source="{DynamicResource BezelMLImage}" Stretch="Fill"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}" />
+                <Image x:Name="BezelMR" Grid.Row="1" Grid.Column="2"
+                       Source="{DynamicResource BezelMRImage}" Stretch="Fill"
                        RenderOptions.BitmapScalingMode="HighQuality"
                        Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}" />
 
-                <!-- Right Inner CRT Bezel Seam (Vanishes in Fullscreen) -->
-                <Image x:Name="BezelRightImage"
-                       Grid.Row="1" Grid.Column="2"
-                       Source="{DynamicResource TvBezelRightImage}"
-                       Stretch="Fill"
-                       Width="62"
+                <!-- BOTTOM ROW: BL Corner + VHF/UHF Scale Center + BR Corner (Vanishes in Fullscreen!) -->
+                <Image x:Name="BezelBL" Grid.Row="2" Grid.Column="0"
+                       Source="{DynamicResource BezelBLImage}" Stretch="Fill"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}" />
+                <Image x:Name="BezelBC" Grid.Row="2" Grid.Column="1"
+                       Source="{DynamicResource BezelBCImage}" Stretch="Fill"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}" />
+                <Image x:Name="BezelBR" Grid.Row="2" Grid.Column="2"
+                       Source="{DynamicResource BezelBRImage}" Stretch="Fill"
                        RenderOptions.BitmapScalingMode="HighQuality"
                        Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}" />
 
-                <!-- Bottom CRT Bezel + Iconic VHF/UHF Tuning Scale Bar + Base Lip (Vanishes in Fullscreen) -->
-                <Image x:Name="BezelBottomImage"
-                       Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
-                       Source="{DynamicResource TvBezelBottomImage}"
-                       Stretch="Fill"
-                       Height="98"
-                       RenderOptions.BitmapScalingMode="HighQuality"
-                       Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}" />
-
-                <!-- Center Video Surface with Built-in ForegroundWindow (Zero WPF Airspace Issues!) -->
+                <!-- CENTER VIDEO SURFACE: LibVLCSharp VideoView with Airspace-Safe ForegroundWindow -->
                 <vlc:VideoView x:Name="PlayerVideoView"
                                Grid.Row="1"
                                Grid.Column="1"
@@ -186,90 +98,50 @@
                           DragOver="Window_DragOver"
                           DragLeave="Window_DragLeave"
                           Drop="Window_Drop"
-                          MouseMove="VideoOverlay_MouseMove"
-                          MouseLeftButtonDown="VideoOverlay_MouseLeftButtonDown"
                           PreviewKeyDown="Window_PreviewKeyDown">
 
-                        <!-- Curved CRT Corner Mask (Windowed mode ONLY; completely disappears in Fullscreen!) -->
-                        <Image Source="{DynamicResource TvCrtMaskImage}"
-                               Stretch="Fill"
-                               IsHitTestVisible="False"
-                               RenderOptions.BitmapScalingMode="HighQuality"
-                               Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}" />
+                        <!-- CRITICAL HIT-TEST LAYER: #01000000 (1/255 alpha) is invisible yet catches 100% of double-clicks & mouse moves in Win32 layered ForegroundWindow! -->
+                        <Border x:Name="VideoClickSurface"
+                                Background="#01000000"
+                                MouseLeftButtonDown="VideoClickSurface_MouseLeftButtonDown"
+                                MouseMove="VideoOverlay_MouseMove" />
 
-                        <!-- Empty / Welcome Screen with Quick Open & Recent Files -->
+                        <!-- Empty / Welcome Screen (Clean dark retro CRT phosphor look, supports double-click fullscreen too!) -->
                         <Border Visibility="{Binding HasActiveMedia, Converter={StaticResource InvBoolToVis}}"
-                                Background="#0D1117"
-                                IsHitTestVisible="True">
-                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460" Margin="20">
+                                Background="#0B0F15"
+                                MouseLeftButtonDown="VideoClickSurface_MouseLeftButtonDown"
+                                MouseMove="VideoOverlay_MouseMove">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="430" Margin="28,0,28,70">
                                 <TextBlock Text="{ctrl:Loc Key=WelcomeTitle}"
-                                           FontSize="34"
+                                           FontSize="32"
                                            FontWeight="Bold"
-                                           Foreground="#E6EDF3"
+                                           Foreground="#E8EEF5"
                                            HorizontalAlignment="Center" />
                                 <TextBlock Text="{ctrl:Loc Key=WelcomeHint}"
-                                           FontSize="13"
-                                           Foreground="#8B949E"
+                                           FontSize="12.5"
+                                           Foreground="#8B98A9"
                                            TextWrapping="Wrap"
                                            TextAlignment="Center"
-                                           Margin="0,10,0,20" />
+                                           Margin="0,8,0,18" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <Button Content="{ctrl:Loc Key=MenuOpenFile}"
                                             Style="{StaticResource PrimaryButtonStyle}"
                                             Command="{Binding OpenFileDialogCommand}"
                                             Margin="0,0,8,0" />
-                                    <Button Content="{ctrl:Loc Key=MenuOpenFiles}"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Command="{Binding OpenFilesDialogCommand}"
-                                            Margin="0,0,8,0" />
                                     <Button Content="{ctrl:Loc Key=MenuOpenFolder}"
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             Command="{Binding OpenFolderDialogCommand}" />
                                 </StackPanel>
-
-                                <!-- Quick Recent Files List on Welcome Screen -->
-                                <Border Margin="0,20,0,0"
-                                        Padding="12,10"
-                                        CornerRadius="10"
-                                        Background="#1A222D"
-                                        BorderBrush="#2E3A4A"
-                                        BorderThickness="1"
-                                        Visibility="{Binding RecentFiles.Count, Converter={StaticResource CountToVis}}">
-                                    <StackPanel>
-                                        <TextBlock Text="{ctrl:Loc Key=MenuRecentFiles}"
-                                                   FontSize="11.5"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="#8FA3BA"
-                                                   Margin="0,0,0,6" />
-                                        <ItemsControl ItemsSource="{Binding RecentFiles}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Button HorizontalContentAlignment="Left"
-                                                            Style="{StaticResource IconButtonStyle}"
-                                                            Foreground="#E6EDF3"
-                                                            Padding="6,4"
-                                                            Command="{Binding DataContext.OpenRecentFileCommand, ElementName=VideoOverlayRoot}"
-                                                            CommandParameter="{Binding}">
-                                                        <TextBlock Text="{Binding DisplayName}"
-                                                                   TextTrimming="CharacterEllipsis"
-                                                                   MaxWidth="380"
-                                                                   ToolTip="{Binding FilePath}" />
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </StackPanel>
-                                </Border>
                             </StackPanel>
                         </Border>
 
-                        <!-- Audio-only CRT Display (MP3 / WAV / FLAC) -->
+                        <!-- Audio-Only CRT Display (MP3 / WAV / FLAC) -->
                         <Border Visibility="{Binding IsAudioOnly, Converter={StaticResource BoolToVis}}"
-                                Background="#0B1116"
+                                Background="#0A0F14"
                                 IsHitTestVisible="False">
-                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20,0,20,60">
                                 <TextBlock Text="♪"
-                                           FontSize="56"
+                                           FontSize="54"
                                            Foreground="{DynamicResource AccentBrush}"
                                            HorizontalAlignment="Center" />
                                 <TextBlock Text="{ctrl:Loc Key=AudioOnlyLabel}"
@@ -279,80 +151,102 @@
                                            HorizontalAlignment="Center"
                                            Margin="0,4,0,6" />
                                 <TextBlock Text="{Binding CurrentTitle}"
-                                           FontSize="20"
+                                           FontSize="18"
                                            FontWeight="SemiBold"
                                            Foreground="#EAF1F8"
-                                           MaxWidth="520"
+                                           MaxWidth="480"
                                            TextTrimming="CharacterEllipsis"
                                            HorizontalAlignment="Center" />
                             </StackPanel>
                         </Border>
 
-                        <!-- Top Fullscreen Floating Bar (Visible ONLY in Fullscreen when controls are shown) -->
-                        <Border VerticalAlignment="Top"
-                                Margin="16,14,16,0"
-                                Padding="12,7"
-                                CornerRadius="10"
-                                Background="{DynamicResource OverlayBgBrush}"
-                                BorderBrush="{DynamicResource OverlayBorderBrush}"
-                                BorderThickness="1"
-                                Visibility="{Binding IsFullscreen, Converter={StaticResource BoolToVis}}">
-                            <DockPanel Visibility="{Binding IsControlsVisible, Converter={StaticResource BoolToVis}}">
-                                <TextBlock DockPanel.Dock="Left"
-                                           Text="{Binding CurrentTitle}"
-                                           Foreground="{DynamicResource OverlayTextBrush}"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           VerticalAlignment="Center"
-                                           MaxWidth="560"
-                                           TextTrimming="CharacterEllipsis" />
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Content="☰"
-                                            Style="{StaticResource IconButtonStyle}"
-                                            Command="{Binding Playlist.ToggleOpenCommand}"
-                                            ToolTip="{ctrl:Loc Key=BtnPlaylist}" />
-                                    <Button Content="⚙"
-                                            Style="{StaticResource IconButtonStyle}"
-                                            Command="{Binding OpenSettingsDialogCommand}"
-                                            ToolTip="{ctrl:Loc Key=MenuSettings}" />
-                                    <Button Content="✕"
-                                            Style="{StaticResource IconButtonStyle}"
-                                            Command="{Binding ExitFullscreenCommand}"
-                                            ToolTip="{ctrl:Loc Key=BtnExitFullscreen}" />
-                                </StackPanel>
-                            </DockPanel>
-                        </Border>
+                        <!-- 4 NON-DISTORTING CURVED CRT CORNERS: Rendered ABOVE video, welcome & audio screens! Vanish in Fullscreen! -->
+                        <Grid IsHitTestVisible="False"
+                              Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}">
+                            <Image x:Name="CrtCornerTL" Source="{DynamicResource CrtCornerTLImage}"
+                                   HorizontalAlignment="Left" VerticalAlignment="Top" Stretch="Fill"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Image x:Name="CrtCornerTR" Source="{DynamicResource CrtCornerTRImage}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top" Stretch="Fill"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Image x:Name="CrtCornerBL" Source="{DynamicResource CrtCornerBLImage}"
+                                   HorizontalAlignment="Left" VerticalAlignment="Bottom" Stretch="Fill"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Image x:Name="CrtCornerBR" Source="{DynamicResource CrtCornerBRImage}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Stretch="Fill"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Grid>
+
+                        <!-- Top Fullscreen Floating Bar (Visible ONLY in Fullscreen when controls are active) -->
+                        <Grid Visibility="{Binding IsFullscreen, Converter={StaticResource BoolToVis}}">
+                            <Border VerticalAlignment="Top"
+                                    Margin="18,14,18,0"
+                                    Padding="12,6"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource OverlayBgBrush}"
+                                    BorderBrush="{DynamicResource OverlayBorderBrush}"
+                                    BorderThickness="1"
+                                    Visibility="{Binding IsControlsVisible, Converter={StaticResource BoolToVis}}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left"
+                                               Text="{Binding CurrentTitle}"
+                                               Foreground="{DynamicResource OverlayTextBrush}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center"
+                                               MaxWidth="560"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="☰"
+                                                Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding Playlist.ToggleOpenCommand}"
+                                                ToolTip="{ctrl:Loc Key=BtnPlaylist}" />
+                                        <Button Content="⚙"
+                                                Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding OpenSettingsDialogCommand}"
+                                                ToolTip="{ctrl:Loc Key=MenuSettings}" />
+                                        <Button Content="✕"
+                                                Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding ExitFullscreenCommand}"
+                                                ToolTip="{ctrl:Loc Key=BtnExitFullscreen}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
 
                         <!-- Center OSD Feedback Pill -->
                         <Border VerticalAlignment="Top"
                                 HorizontalAlignment="Center"
-                                Margin="0,58,0,0"
-                                Padding="16,8"
-                                CornerRadius="20"
-                                Background="#CC10141C"
+                                Margin="0,52,0,0"
+                                Padding="16,7"
+                                CornerRadius="18"
+                                Background="#D810141C"
                                 BorderBrush="#44FFFFFF"
                                 BorderThickness="1"
                                 IsHitTestVisible="False"
                                 Visibility="{Binding OsdMessage, Converter={StaticResource StringToVis}}">
                             <TextBlock Text="{Binding OsdMessage}"
                                        Foreground="#FFFFFF"
-                                       FontSize="13.5"
+                                       FontSize="13"
                                        FontWeight="SemiBold" />
                         </Border>
 
-                        <!-- Overlay Playlist Drawer (Fullscreen & Mini Mode — rendered cleanly inside VideoView ForegroundWindow!) -->
-                        <ctrl:PlaylistPanel DataContext="{Binding Playlist}"
-                                            Width="290"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Stretch"
-                                            Margin="0,56,0,98"
-                                            Visibility="{Binding DataContext.ShowOverlayPlaylist, ElementName=VideoOverlayRoot, Converter={StaticResource BoolToVis}}" />
+                        <!-- Fullscreen / Mini Overlay Playlist Drawer (Wrapped in Grid bound directly to MainViewModel — NEVER visible in Windowed mode!) -->
+                        <Grid HorizontalAlignment="Right"
+                              VerticalAlignment="Stretch"
+                              Width="285"
+                              Margin="0,58,12,92"
+                              Visibility="{Binding ShowOverlayPlaylist, Converter={StaticResource BoolToVis}}">
+                            <Border CornerRadius="10" ClipToBounds="True">
+                                <ctrl:PlaylistPanel DataContext="{Binding Playlist}" />
+                            </Border>
+                        </Grid>
 
-                        <!-- Floating Recent Files Panel (Airspace-safe inside VideoView!) -->
+                        <!-- Floating Recent Files Panel -->
                         <Border HorizontalAlignment="Right"
                                 VerticalAlignment="Top"
-                                Width="310"
-                                MaxHeight="340"
+                                Width="300"
+                                MaxHeight="320"
                                 Margin="0,12,14,0"
                                 Padding="12"
                                 CornerRadius="10"
@@ -385,8 +279,8 @@
                                                 <DataTemplate>
                                                     <Button HorizontalContentAlignment="Left"
                                                             Style="{StaticResource IconButtonStyle}"
-                                                            Command="{Binding DataContext.OpenRecentFileCommand, ElementName=VideoOverlayRoot}"
-                                                            CommandParameter="{Binding}">
+                                                            Click="RecentItem_Click"
+                                                            Tag="{Binding}">
                                                         <TextBlock Text="{Binding DisplayName}"
                                                                    TextTrimming="CharacterEllipsis"
                                                                    ToolTip="{Binding FilePath}" />
@@ -408,8 +302,8 @@
                         <!-- Floating Speed Selector Popover (0.25x - 2.0x) -->
                         <Border HorizontalAlignment="Right"
                                 VerticalAlignment="Bottom"
-                                Width="140"
-                                Margin="0,0,94,104"
+                                Width="128"
+                                Margin="0,0,86,92"
                                 Padding="8"
                                 CornerRadius="10"
                                 Background="{DynamicResource OverlayBgBrush}"
@@ -418,7 +312,7 @@
                                 Visibility="{Binding IsSpeedPanelOpen, Converter={StaticResource BoolToVis}}">
                             <StackPanel>
                                 <TextBlock Text="{ctrl:Loc Key=BtnSpeed}"
-                                           FontSize="11.5"
+                                           FontSize="11"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource OverlayTextBrush}"
                                            Margin="4,2,4,6" />
@@ -428,20 +322,20 @@
                                             <Button Content="{Binding StringFormat={}{0:0.##}x}"
                                                     Style="{StaticResource IconButtonStyle}"
                                                     HorizontalContentAlignment="Center"
-                                                    Command="{Binding DataContext.SetSpeedCommand, ElementName=VideoOverlayRoot}"
-                                                    CommandParameter="{Binding}" />
+                                                    Click="SpeedItem_Click"
+                                                    Tag="{Binding}" />
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
                         </Border>
 
-                        <!-- Floating Subtitles Control Panel (Embedded & External SRT/ASS/VTT, UTF-8/Windows-1250, Size, Delay) -->
+                        <!-- Floating Subtitles Control Panel -->
                         <Border HorizontalAlignment="Right"
                                 VerticalAlignment="Bottom"
-                                Width="320"
-                                Margin="0,0,18,104"
-                                Padding="14"
+                                Width="310"
+                                Margin="0,0,16,92"
+                                Padding="13"
                                 CornerRadius="12"
                                 Background="{DynamicResource OverlayBgBrush}"
                                 BorderBrush="{DynamicResource OverlayBorderBrush}"
@@ -454,40 +348,38 @@
                                             Style="{StaticResource IconButtonStyle}"
                                             Command="{Binding CloseFloatingPanelsCommand}" />
                                     <TextBlock Text="{ctrl:Loc Key=BtnSubtitles}"
-                                               FontSize="13.5"
+                                               FontSize="13"
                                                FontWeight="Bold"
                                                Foreground="{DynamicResource OverlayTextBrush}"
                                                VerticalAlignment="Center" />
                                 </DockPanel>
 
-                                <!-- Embedded & Loaded Subtitle Tracks -->
                                 <ListBox ItemsSource="{Binding SubtitleTracks}"
                                          SelectedItem="{Binding SelectedSubtitleTrack, Mode=TwoWay}"
                                          DisplayMemberPath="Name"
-                                         MaxHeight="120"
-                                         Background="{DynamicResource SurfaceAltBrush}"
-                                         Foreground="{DynamicResource TextPrimaryBrush}"
-                                         BorderBrush="{DynamicResource CardBorderBrush}"
+                                         MaxHeight="110"
+                                         Background="#22FFFFFF"
+                                         Foreground="#FFFFFF"
+                                         BorderBrush="#33FFFFFF"
                                          BorderThickness="1"
-                                         Margin="0,0,0,10" />
+                                         Margin="0,0,0,8" />
 
                                 <Button Content="{ctrl:Loc Key=MenuOpenSubtitle}"
                                         Style="{StaticResource PrimaryButtonStyle}"
                                         Command="{Binding OpenSubtitleDialogCommand}"
-                                        Margin="0,0,0,12" />
+                                        Margin="0,0,0,10" />
 
-                                <!-- Encoding Selector (UTF-8 / Windows-1250 Croatian čćžšđ) -->
                                 <TextBlock Text="{ctrl:Loc Key=SubtitlesEncodingLabel}"
-                                           FontSize="11.5"
+                                           FontSize="11"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource OverlaySubtleBrush}"
-                                           Margin="0,0,0,5" />
-                                <UniformGrid Columns="3" Margin="0,0,0,12">
+                                           Margin="0,0,0,4" />
+                                <UniformGrid Columns="3" Margin="0,0,0,10">
                                     <Button Content="Auto"
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             Command="{Binding SetSubtitleEncodingCommand}"
                                             CommandParameter="{x:Static models:SubtitleEncodingOption.Auto}"
-                                            Margin="0,0,4,0" />
+                                            Margin="0,0,3,0" />
                                     <Button Content="UTF-8"
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             Command="{Binding SetSubtitleEncodingCommand}"
@@ -497,18 +389,17 @@
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             Command="{Binding SetSubtitleEncodingCommand}"
                                             CommandParameter="{x:Static models:SubtitleEncodingOption.Windows1250}"
-                                            Margin="4,0,0,0" />
+                                            Margin="3,0,0,0" />
                                 </UniformGrid>
 
-                                <!-- Subtitle Size Slider (50% - 200%) -->
-                                <DockPanel Margin="0,0,0,4">
+                                <DockPanel Margin="0,0,0,3">
                                     <TextBlock DockPanel.Dock="Right"
                                                Text="{Binding SubtitleSizeDisplay}"
-                                               FontSize="11.5"
+                                               FontSize="11"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource OverlayTextBrush}" />
                                     <TextBlock Text="{ctrl:Loc Key=SubtitlesSizeLabel}"
-                                               FontSize="11.5"
+                                               FontSize="11"
                                                Foreground="{DynamicResource OverlaySubtleBrush}" />
                                 </DockPanel>
                                 <Slider Style="{StaticResource ModernSliderStyle}"
@@ -517,59 +408,44 @@
                                         TickFrequency="10"
                                         IsSnapToTickEnabled="True"
                                         Value="{Binding SubtitleSizePercent, Mode=TwoWay}"
-                                        Margin="0,0,0,10" />
+                                        Margin="0,0,0,8" />
 
-                                <!-- Subtitle Delay Controls -->
-                                <DockPanel Margin="0,0,0,5">
+                                <DockPanel Margin="0,0,0,4">
                                     <TextBlock DockPanel.Dock="Right"
                                                Text="{Binding SubtitleDelayDisplay}"
-                                               FontSize="11.5"
+                                               FontSize="11"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource OverlayTextBrush}" />
                                     <TextBlock Text="{ctrl:Loc Key=SubtitlesDelayLabel}"
-                                               FontSize="11.5"
+                                               FontSize="11"
                                                Foreground="{DynamicResource OverlaySubtleBrush}" />
                                 </DockPanel>
                                 <UniformGrid Columns="5">
-                                    <Button Content="-500"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Command="{Binding AdjustSubtitleDelayCommand}"
-                                            CommandParameter="-500"
-                                            Padding="4,4"
-                                            Margin="0,0,3,0" />
-                                    <Button Content="-100"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Command="{Binding AdjustSubtitleDelayCommand}"
-                                            CommandParameter="-100"
-                                            Padding="4,4"
-                                            Margin="0,0,3,0" />
-                                    <Button Content="0 ms"
-                                            Style="{StaticResource SecondaryButtonStyle}"
+                                    <Button Content="-500" Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{Binding AdjustSubtitleDelayCommand}" CommandParameter="-500"
+                                            Padding="3,3" Margin="0,0,2,0" />
+                                    <Button Content="-100" Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{Binding AdjustSubtitleDelayCommand}" CommandParameter="-100"
+                                            Padding="3,3" Margin="0,0,2,0" />
+                                    <Button Content="0 ms" Style="{StaticResource SecondaryButtonStyle}"
                                             Command="{Binding ResetSubtitleDelayCommand}"
-                                            Padding="4,4"
-                                            Margin="0,0,3,0"
-                                            ToolTip="{ctrl:Loc Key=SubtitlesResetDelay}" />
-                                    <Button Content="+100"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Command="{Binding AdjustSubtitleDelayCommand}"
-                                            CommandParameter="100"
-                                            Padding="4,4"
-                                            Margin="0,0,3,0" />
-                                    <Button Content="+500"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Command="{Binding AdjustSubtitleDelayCommand}"
-                                            CommandParameter="500"
-                                            Padding="4,4" />
+                                            Padding="3,3" Margin="0,0,2,0" ToolTip="{ctrl:Loc Key=SubtitlesResetDelay}" />
+                                    <Button Content="+100" Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{Binding AdjustSubtitleDelayCommand}" CommandParameter="100"
+                                            Padding="3,3" Margin="0,0,2,0" />
+                                    <Button Content="+500" Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{Binding AdjustSubtitleDelayCommand}" CommandParameter="500"
+                                            Padding="3,3" />
                                 </UniformGrid>
                             </StackPanel>
                         </Border>
 
-                        <!-- Floating Audio Track Selection Panel -->
+                        <!-- Floating Audio Track Panel -->
                         <Border HorizontalAlignment="Right"
                                 VerticalAlignment="Bottom"
-                                Width="270"
-                                Margin="0,0,18,104"
-                                Padding="14"
+                                Width="260"
+                                Margin="0,0,16,92"
+                                Padding="13"
                                 CornerRadius="12"
                                 Background="{DynamicResource OverlayBgBrush}"
                                 BorderBrush="{DynamicResource OverlayBorderBrush}"
@@ -582,7 +458,7 @@
                                             Style="{StaticResource IconButtonStyle}"
                                             Command="{Binding CloseFloatingPanelsCommand}" />
                                     <TextBlock Text="{ctrl:Loc Key=AudioTrackLabel}"
-                                               FontSize="13.5"
+                                               FontSize="13"
                                                FontWeight="Bold"
                                                Foreground="{DynamicResource OverlayTextBrush}"
                                                VerticalAlignment="Center" />
@@ -591,10 +467,10 @@
                                 <ListBox ItemsSource="{Binding AudioTracks}"
                                          SelectedItem="{Binding SelectedAudioTrack, Mode=TwoWay}"
                                          DisplayMemberPath="Name"
-                                         MaxHeight="150"
-                                         Background="{DynamicResource SurfaceAltBrush}"
-                                         Foreground="{DynamicResource TextPrimaryBrush}"
-                                         BorderBrush="{DynamicResource CardBorderBrush}"
+                                         MaxHeight="140"
+                                         Background="#22FFFFFF"
+                                         Foreground="#FFFFFF"
+                                         BorderBrush="#33FFFFFF"
                                          BorderThickness="1"
                                          Visibility="{Binding AudioTracks.Count, Converter={StaticResource CountToVis}}" />
 
@@ -610,22 +486,22 @@
                         <!-- Error Banner Overlay -->
                         <Border VerticalAlignment="Center"
                                 HorizontalAlignment="Center"
-                                MaxWidth="460"
-                                Padding="20,16"
+                                MaxWidth="420"
+                                Padding="18,14"
                                 CornerRadius="10"
-                                Background="#EC1B1F27"
+                                Background="#F0191D24"
                                 BorderBrush="{DynamicResource DangerBrush}"
                                 BorderThickness="1.5"
                                 Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVis}}">
                             <StackPanel>
                                 <TextBlock Text="{ctrl:Loc Key=ErrorTitle}"
-                                           FontSize="15"
+                                           FontSize="14"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource DangerBrush}" />
                                 <TextBlock Text="{Binding ErrorMessage}"
                                            Foreground="#F0F4F8"
                                            TextWrapping="Wrap"
-                                           Margin="0,8,0,14" />
+                                           Margin="0,8,0,12" />
                                 <Button Content="{ctrl:Loc Key=ErrorClose}"
                                         Style="{StaticResource PrimaryButtonStyle}"
                                         HorizontalAlignment="Right"
@@ -634,26 +510,26 @@
                         </Border>
 
                         <!-- Drag & Drop Visual Cue -->
-                        <Border Background="#BB0C121B"
+                        <Border Background="#CC0C121B"
                                 BorderBrush="{DynamicResource AccentBrush}"
-                                BorderThickness="3"
+                                BorderThickness="2.5"
                                 CornerRadius="12"
-                                Margin="18"
+                                Margin="20"
                                 IsHitTestVisible="False"
                                 Visibility="{Binding IsDragOver, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{ctrl:Loc Key=DropHint}"
-                                       FontSize="20"
+                                       FontSize="18"
                                        FontWeight="SemiBold"
                                        Foreground="#FFFFFF"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center" />
                         </Border>
 
-                        <!-- Bottom Floating Minimalist Transport Controls -->
+                        <!-- Compact Sleek Dark Frosted-Glass Transport Bar (Fits cleanly with ZERO clipping!) -->
                         <Border VerticalAlignment="Bottom"
-                                Margin="14,0,14,12"
-                                Padding="12,8"
-                                CornerRadius="12"
+                                Margin="16,0,16,12"
+                                Padding="10,7"
+                                CornerRadius="10"
                                 Background="{DynamicResource OverlayBgBrush}"
                                 BorderBrush="{DynamicResource OverlayBorderBrush}"
                                 BorderThickness="1"
@@ -665,7 +541,7 @@
                                 </Grid.RowDefinitions>
 
                                 <!-- Row 0: Seek Bar with Current & Total Time -->
-                                <Grid Grid.Row="0" Margin="0,0,0,6">
+                                <Grid Grid.Row="0" Margin="0,0,0,4">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
@@ -676,9 +552,9 @@
                                                Text="{Binding CurrentTimeMs, Converter={StaticResource MsToTime}}"
                                                Foreground="{DynamicResource OverlayTextBrush}"
                                                FontFamily="Consolas"
-                                               FontSize="12"
+                                               FontSize="11.5"
                                                VerticalAlignment="Center"
-                                               Margin="0,0,10,0" />
+                                               Margin="0,0,8,0" />
 
                                     <Slider x:Name="SeekSlider"
                                             Grid.Column="1"
@@ -693,93 +569,91 @@
                                                Text="{Binding DurationMs, Converter={StaticResource MsToTime}}"
                                                Foreground="{DynamicResource OverlaySubtleBrush}"
                                                FontFamily="Consolas"
-                                               FontSize="12"
+                                               FontSize="11.5"
                                                VerticalAlignment="Center"
-                                               Margin="10,0,0,0" />
+                                               Margin="8,0,0,0" />
                                 </Grid>
 
-                                <!-- Row 1: Full Transport, Volume, Speed, Tracks, Playlist & Fullscreen -->
+                                <!-- Row 1: Compact Responsive Transport + Volume + Tools + Fullscreen -->
                                 <DockPanel Grid.Row="1" LastChildFill="False">
                                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Button Style="{StaticResource IconButtonStyle}"
-                                                Command="{Binding PreviousTrackCommand}"
-                                                ToolTip="{ctrl:Loc Key=BtnPrevious}">
-                                            <TextBlock Text="⏮" FontSize="13.5" />
+                                        <Button MinWidth="26" Padding="4,3" Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding PreviousTrackCommand}" ToolTip="{ctrl:Loc Key=BtnPrevious}">
+                                            <TextBlock Text="⏮" FontSize="12.5" />
                                         </Button>
-                                        <Button Style="{StaticResource IconButtonStyle}"
-                                                Command="{Binding SeekBackwardCommand}"
-                                                ToolTip="{ctrl:Loc Key=BtnSeekBack}">
-                                            <TextBlock Text="↺10" FontSize="11" FontWeight="SemiBold" />
+                                        <Button MinWidth="28" Padding="4,3" Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding SeekBackwardCommand}" ToolTip="{ctrl:Loc Key=BtnSeekBack}">
+                                            <TextBlock Text="-10s" FontSize="10.5" FontWeight="SemiBold" />
                                         </Button>
-                                        <Button Style="{StaticResource IconButtonStyle}"
-                                                Command="{Binding TogglePlayPauseCommand}"
-                                                ToolTip="{ctrl:Loc Key=BtnPlay}">
-                                            <TextBlock Text="⏯" FontSize="16" />
+                                        <Button MinWidth="30" Padding="5,3" Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding TogglePlayPauseCommand}" ToolTip="{ctrl:Loc Key=BtnPlay}">
+                                            <TextBlock Text="⏯" FontSize="15" />
                                         </Button>
-                                        <Button Style="{StaticResource IconButtonStyle}"
-                                                Command="{Binding StopCommand}"
-                                                ToolTip="{ctrl:Loc Key=BtnStop}">
-                                            <TextBlock Text="⏹" FontSize="13" />
+                                        <Button MinWidth="26" Padding="4,3" Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding StopCommand}" ToolTip="{ctrl:Loc Key=BtnStop}">
+                                            <TextBlock Text="⏹" FontSize="12" />
                                         </Button>
-                                        <Button Style="{StaticResource IconButtonStyle}"
-                                                Command="{Binding SeekForwardCommand}"
-                                                ToolTip="{ctrl:Loc Key=BtnSeekForward}">
-                                            <TextBlock Text="10↻" FontSize="11" FontWeight="SemiBold" />
+                                        <Button MinWidth="28" Padding="4,3" Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding SeekForwardCommand}" ToolTip="{ctrl:Loc Key=BtnSeekForward}">
+                                            <TextBlock Text="+10s" FontSize="10.5" FontWeight="SemiBold" />
                                         </Button>
-                                        <Button Style="{StaticResource IconButtonStyle}"
-                                                Command="{Binding NextTrackCommand}"
-                                                ToolTip="{ctrl:Loc Key=BtnNext}">
-                                            <TextBlock Text="⏭" FontSize="13.5" />
+                                        <Button MinWidth="26" Padding="4,3" Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding NextTrackCommand}" ToolTip="{ctrl:Loc Key=BtnNext}">
+                                            <TextBlock Text="⏭" FontSize="12.5" />
                                         </Button>
 
-                                        <!-- Volume -->
-                                        <Button Style="{StaticResource IconButtonStyle}"
-                                                Command="{Binding ToggleMuteCommand}"
-                                                ToolTip="{ctrl:Loc Key=BtnMute}"
-                                                Margin="6,0,0,0">
-                                            <TextBlock Text="🔊" FontSize="13" />
+                                        <Button MinWidth="26" Padding="4,3" Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding ToggleMuteCommand}" ToolTip="{ctrl:Loc Key=BtnMute}" Margin="4,0,0,0">
+                                            <TextBlock Text="🔊" FontSize="12" />
                                         </Button>
-                                        <Slider Width="76"
+                                        <Slider Width="58"
                                                 Style="{StaticResource ModernSliderStyle}"
                                                 Minimum="0"
                                                 Maximum="100"
                                                 Value="{Binding Volume, Mode=TwoWay}"
-                                                Margin="2,0,4,0" />
+                                                Margin="1,0,3,0" />
                                         <TextBlock Text="{Binding VolumeDisplay}"
                                                    Foreground="{DynamicResource OverlaySubtleBrush}"
-                                                   FontSize="11"
-                                                   Width="30"
+                                                   FontSize="10.5"
+                                                   Width="28"
                                                    VerticalAlignment="Center" />
                                     </StackPanel>
 
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Button Content="{Binding SpeedDisplay}"
+                                                MinWidth="34" Padding="4,3"
                                                 Style="{StaticResource IconButtonStyle}"
-                                                FontSize="11.5"
-                                                FontWeight="SemiBold"
+                                                FontSize="11" FontWeight="SemiBold"
                                                 Command="{Binding ToggleSpeedPanelCommand}"
                                                 ToolTip="{ctrl:Loc Key=BtnSpeed}" />
                                         <Button Content="CC"
+                                                MinWidth="26" Padding="4,3"
                                                 Style="{StaticResource IconButtonStyle}"
-                                                FontSize="11.5"
-                                                FontWeight="Bold"
+                                                FontSize="11" FontWeight="Bold"
                                                 Command="{Binding ToggleSubtitlePanelCommand}"
                                                 ToolTip="{ctrl:Loc Key=BtnSubtitles}" />
                                         <Button Content="🎵"
+                                                MinWidth="26" Padding="4,3"
                                                 Style="{StaticResource IconButtonStyle}"
+                                                FontSize="12"
                                                 Command="{Binding ToggleAudioPanelCommand}"
                                                 ToolTip="{ctrl:Loc Key=BtnAudio}" />
                                         <Button Content="📷"
+                                                MinWidth="26" Padding="4,3"
                                                 Style="{StaticResource IconButtonStyle}"
+                                                FontSize="12"
                                                 Command="{Binding TakeSnapshotCommand}"
                                                 ToolTip="{ctrl:Loc Key=BtnSnapshot}" />
                                         <Button Content="☰"
+                                                MinWidth="26" Padding="4,3"
                                                 Style="{StaticResource IconButtonStyle}"
+                                                FontSize="12.5"
                                                 Command="{Binding Playlist.ToggleOpenCommand}"
                                                 ToolTip="{ctrl:Loc Key=BtnPlaylist}" />
                                         <Button Content="⛶"
+                                                MinWidth="28" Padding="5,3"
                                                 Style="{StaticResource IconButtonStyle}"
-                                                FontSize="15"
+                                                FontSize="14.5"
                                                 Command="{Binding ToggleFullscreenCommand}"
                                                 ToolTip="{ctrl:Loc Key=BtnFullscreen}" />
                                     </StackPanel>
@@ -790,7 +664,7 @@
                 </vlc:VideoView>
             </Grid>
 
-            <!-- Column 1: Blender-rendered Philips TX-12 Right Brushed-Silver Control Panel (Vanishes in Fullscreen!) -->
+            <!-- Column 1: Seamless Blender-Rendered Right Brushed-Silver Control Panel (Vanishes in Fullscreen!) -->
             <Grid Grid.Column="1"
                   Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}"
                   Background="{DynamicResource WindowBgBrush}">
@@ -802,7 +676,7 @@
                                Stretch="Fill"
                                RenderOptions.BitmapScalingMode="HighQuality" />
 
-                        <!-- Large Top Chrome Rotary Channel Selector (1..6) -> Prev/Next Playlist Track -->
+                        <!-- Large Top Chrome Rotary Channel Selector (1..6) -->
                         <ctrl:RotaryKnobControl Canvas.Left="79.2"
                                                 Canvas.Top="184.8"
                                                 Width="206.8"
@@ -865,11 +739,56 @@
                 </Viewbox>
             </Grid>
 
-            <!-- Column 2: Docked Side Playlist Drawer (Windowed Mode) -->
-            <ctrl:PlaylistPanel Grid.Column="2"
-                                Width="280"
-                                DataContext="{Binding Playlist}"
-                                Visibility="{Binding DataContext.ShowDockedPlaylist, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+            <!-- Column 2: Single Docked Side Playlist Drawer (Hidden by default; toggled ONLY by L shortcut or ☰ button!) -->
+            <Grid Grid.Column="2"
+                  Width="275"
+                  Visibility="{Binding ShowDockedPlaylist, Converter={StaticResource BoolToVis}}">
+                <ctrl:PlaylistPanel DataContext="{Binding Playlist}" />
+            </Grid>
         </Grid>
+
+        <!-- Sleek Window Drag & Quick Controls Integrated Directly Onto the TV's Top Sloped Hood (No separate ugly title bar!) -->
+        <Border VerticalAlignment="Top"
+                Height="28"
+                Background="#22000000"
+                Visibility="{Binding ShowTvFrame, Converter={StaticResource BoolToVis}}"
+                MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <DockPanel LastChildFill="True" Margin="14,0,6,0">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="KINOTEKA"
+                               FontWeight="Bold"
+                               FontSize="10.5"
+                               Foreground="#F0FFFFFF"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="  •  "
+                               Foreground="#AAFFFFFF"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding HasActiveMedia, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding CurrentTitle}"
+                               FontSize="10.5"
+                               Foreground="#E8FFFFFF"
+                               MaxWidth="360"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="📂" Style="{StaticResource TitleBarButtonStyle}" Command="{Binding OpenFileDialogCommand}" ToolTip="{ctrl:Loc Key=MenuOpenFile}" />
+                    <Button Content="📁" Style="{StaticResource TitleBarButtonStyle}" Command="{Binding OpenFolderDialogCommand}" ToolTip="{ctrl:Loc Key=MenuOpenFolder}" />
+                    <Button Content="🕒" Style="{StaticResource TitleBarButtonStyle}" Command="{Binding ToggleRecentPanelCommand}" ToolTip="{ctrl:Loc Key=MenuRecentFiles}" />
+                    <Button Content="☰" Style="{StaticResource TitleBarButtonStyle}" Command="{Binding Playlist.ToggleOpenCommand}" ToolTip="{ctrl:Loc Key=BtnPlaylist}" />
+                    <Button Content="⚙" Style="{StaticResource TitleBarButtonStyle}" Command="{Binding OpenSettingsDialogCommand}" ToolTip="{ctrl:Loc Key=MenuSettings}" />
+                    <Border Width="1" Height="11" Background="#44FFFFFF" Margin="4,0" />
+                    <Button Content="🌓" Style="{StaticResource TitleBarButtonStyle}" Command="{Binding ToggleThemeCommand}" ToolTip="{ctrl:Loc Key=BtnThemeToggle}" />
+                    <Button Content="📌" Style="{StaticResource TitleBarButtonStyle}" Command="{Binding ToggleAlwaysOnTopCommand}" ToolTip="{ctrl:Loc Key=BtnAlwaysOnTop}" />
+                    <Button Content="⧉" Style="{StaticResource TitleBarButtonStyle}" Command="{Binding ToggleMiniModeCommand}" ToolTip="{ctrl:Loc Key=BtnMiniMode}" />
+                    <Border Width="1" Height="11" Background="#44FFFFFF" Margin="4,0" />
+                    <Button Content="—" Style="{StaticResource TitleBarButtonStyle}" Click="Minimize_Click" />
+                    <Button Content="☐" Style="{StaticResource TitleBarButtonStyle}" Click="MaximizeRestore_Click" />
+                    <Button Content="✕" Style="{StaticResource TitleBarButtonStyle}" Click="Close_Click" />
+                </StackPanel>
+                <Border Background="Transparent" />
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>

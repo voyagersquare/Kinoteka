@@ -1,7 +1,10 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Shell;
 using System.Windows.Threading;
+using Kinoteka.Models;
 using Kinoteka.Services;
 using Kinoteka.ViewModels;
 using Microsoft.Win32;
@@ -14,12 +17,14 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _idleTimer;
 
     private WindowState _previousWindowState = WindowState.Normal;
-    private Rect _restoreBounds = new(120, 80, 1180, 780);
+    private Rect _restoreBounds = new(120, 80, 1120, 740);
     private Point _lastMousePosition;
 
     public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
+        ApplyWindowedChrome();
+
         _viewModel = viewModel;
         DataContext = _viewModel;
         VideoOverlayRoot.DataContext = _viewModel;
@@ -41,19 +46,67 @@ public partial class MainWindow : Window
         _viewModel.LoadM3uRequested += OnLoadM3uRequested;
     }
 
+    private void ApplyWindowedChrome()
+    {
+        WindowChrome.SetWindowChrome(this, new WindowChrome
+        {
+            CaptionHeight = 0,
+            CornerRadius = new CornerRadius(0),
+            GlassFrameThickness = new Thickness(0),
+            ResizeBorderThickness = new Thickness(6)
+        });
+    }
+
     private void TvShellGrid_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var h = e.NewSize.Height;
-        if (h <= 0) return;
+        UpdateBezelGeometry(e.NewSize.Width, e.NewSize.Height);
+    }
 
-        // Exact proportions from tools/blender/generate_tv_ui.py (total TV height = 7.30 units)
-        // Guarantees sub-pixel seam alignment between the screen bezel and the Viewbox right panel at any resolution.
-        BezelTopImage.Height = Math.Round(h * (0.93 / 7.30));
-        BezelBottomImage.Height = Math.Round(h * (1.03 / 7.30));
+    private void UpdateBezelGeometry(double totalW, double totalH)
+    {
+        if (_viewModel.IsFullscreen)
+        {
+            BezelTopRow.Height = new GridLength(0);
+            BezelBottomRow.Height = new GridLength(0);
+            BezelLeftCol.Width = new GridLength(0);
+            BezelRightCol.Width = new GridLength(0);
+            return;
+        }
 
-        var maxSideBudget = Math.Max(40, e.NewSize.Width * 0.22);
-        BezelLeftImage.Width = Math.Round(Math.Min(h * (1.04 / 7.30), maxSideBudget * 0.62));
-        BezelRightImage.Width = Math.Round(Math.Min(h * (0.68 / 7.30), maxSideBudget * 0.38));
+        if (totalH <= 0 || totalW <= 0)
+            return;
+
+        // Exact pixel ratios from 2000x1460 sleek Philips TX-12 Cycles render (slice_master.py):
+        //   Top row    = 142 / 1460
+        //   Bottom row = 194 / 1460
+        //   Left col   = 148 / 1460
+        //   Right col  = 80 / 1460
+        //   CRT corner = 175 / 1460
+        var topH = Math.Round(totalH * (142.0 / 1460.0));
+        var botH = Math.Round(totalH * (194.0 / 1460.0));
+        var leftW = Math.Round(totalH * (148.0 / 1460.0));
+        var rightW = Math.Round(totalH * (80.0 / 1460.0));
+
+        // Clamp horizontal bezels gently if window is made unusually narrow
+        var maxSideTotal = Math.Max(48.0, totalW * 0.22);
+        if (leftW + rightW > maxSideTotal)
+        {
+            var scale = maxSideTotal / (leftW + rightW);
+            leftW = Math.Round(leftW * scale);
+            rightW = Math.Round(rightW * scale);
+        }
+
+        BezelTopRow.Height = new GridLength(topH);
+        BezelBottomRow.Height = new GridLength(botH);
+        BezelLeftCol.Width = new GridLength(leftW);
+        BezelRightCol.Width = new GridLength(rightW);
+
+        // Non-stretching curved CRT inner corner masks (always proportional to TV height!)
+        var cornerSize = Math.Clamp(Math.Round(totalH * (175.0 / 1460.0)), 22, 140);
+        CrtCornerTL.Width = CrtCornerTL.Height = cornerSize;
+        CrtCornerTR.Width = CrtCornerTR.Height = cornerSize;
+        CrtCornerBL.Width = CrtCornerBL.Height = cornerSize;
+        CrtCornerBR.Width = CrtCornerBR.Height = cornerSize;
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -76,9 +129,21 @@ public partial class MainWindow : Window
             if (WindowState == WindowState.Normal)
                 _restoreBounds = new Rect(Left, Top, Width, Height);
 
+            // Remove WindowChrome and set exact Win32 physical monitor bounds so fullscreen
+            // covers 100% of the screen including the Windows 10/11 taskbar.
+            WindowChrome.SetWindowChrome(this, null);
             WindowState = WindowState.Normal;
+            WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
-            WindowState = WindowState.Maximized;
+
+            var monitorBounds = Win32FullscreenHelper.GetMonitorBoundsInDips(this);
+            Left = monitorBounds.Left;
+            Top = monitorBounds.Top;
+            Width = monitorBounds.Width;
+            Height = monitorBounds.Height;
+            Topmost = true;
+
+            UpdateBezelGeometry(Width, Height);
             ResetIdleTimer();
         }
         else
@@ -86,15 +151,21 @@ public partial class MainWindow : Window
             _idleTimer.Stop();
             RestoreCursor();
             _viewModel.IsControlsVisible = true;
+
+            Topmost = _viewModel.AlwaysOnTop;
             ResizeMode = ResizeMode.CanResizeWithGrip;
-            WindowState = _previousWindowState;
-            if (_previousWindowState == WindowState.Normal)
-            {
-                Left = _restoreBounds.Left;
-                Top = _restoreBounds.Top;
-                Width = _restoreBounds.Width;
-                Height = _restoreBounds.Height;
-            }
+            WindowStyle = WindowStyle.None;
+            ApplyWindowedChrome();
+
+            WindowState = WindowState.Normal;
+            Left = _restoreBounds.Left;
+            Top = _restoreBounds.Top;
+            Width = Math.Max(560, _restoreBounds.Width);
+            Height = Math.Max(380, _restoreBounds.Height);
+            if (_previousWindowState == WindowState.Maximized)
+                WindowState = WindowState.Maximized;
+
+            UpdateBezelGeometry(TvShellGrid.ActualWidth, TvShellGrid.ActualHeight);
         }
     }
 
@@ -105,8 +176,8 @@ public partial class MainWindow : Window
             if (WindowState == WindowState.Normal)
                 _restoreBounds = new Rect(Left, Top, Width, Height);
             WindowState = WindowState.Normal;
-            Width = 520;
-            Height = 360;
+            Width = 580;
+            Height = 390;
         }
         else
         {
@@ -164,19 +235,29 @@ public partial class MainWindow : Window
         }
     }
 
-    private void VideoOverlay_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void VideoClickSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         ResetIdleTimer();
-        if (ReferenceEquals(e.OriginalSource, VideoOverlayRoot) && _viewModel.HasAnyOverlayPanelOpen)
-        {
+        if (_viewModel.HasAnyOverlayPanelOpen)
             _viewModel.CloseFloatingPanelsCommand.Execute(null);
-        }
 
-        if (e.ClickCount == 2 && ReferenceEquals(e.OriginalSource, VideoOverlayRoot))
+        if (e.ClickCount == 2)
         {
             _viewModel.ToggleFullscreenCommand.Execute(null);
             e.Handled = true;
         }
+    }
+
+    private void RecentItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: MediaHistoryEntry entry })
+            _viewModel.OpenRecentFileCommand.Execute(entry);
+    }
+
+    private void SpeedItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: float speed })
+            _viewModel.SetSpeedCommand.Execute(speed);
     }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -209,10 +290,16 @@ public partial class MainWindow : Window
                 _viewModel.ToggleFullscreenCommand.Execute(null);
                 e.Handled = true;
                 break;
+            case Key.L:
+                _viewModel.Playlist.ToggleOpenCommand.Execute(null);
+                e.Handled = true;
+                break;
             case Key.Escape:
                 if (_viewModel.HasAnyOverlayPanelOpen)
                 {
                     _viewModel.CloseFloatingPanelsCommand.Execute(null);
+                    if (_viewModel.Playlist.IsOpen && _viewModel.IsFullscreen)
+                        _viewModel.Playlist.IsOpen = false;
                     e.Handled = true;
                 }
                 else if (_viewModel.IsFullscreen)
