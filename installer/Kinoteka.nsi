@@ -7,7 +7,7 @@ Unicode True
 !include "FileFunc.nsh"
 
 !define APP_NAME "Kinoteka"
-!define APP_VERSION "1.1.0"
+!define APP_VERSION "1.1.1"
 !define APP_PUBLISHER "Kinoteka"
 !define APP_EXE "Kinoteka.exe"
 !define APP_URL "https://github.com/voyagersquare/Kinoteka"

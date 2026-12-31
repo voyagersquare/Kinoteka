@@ -22,6 +22,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private readonly DispatcherTimer _osdTimer;
     private readonly DispatcherTimer _positionSaveTimer;
+    private readonly DispatcherTimer _subtitleResizeDebounceTimer;
 
     private bool _isSeeking;
     private bool _suppressKnobSync;
@@ -29,6 +30,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool _disposed;
     private DateTime _lastUiTimeUpdate = DateTime.MinValue;
     private string? _lastExternalSubtitlePath;
+    private int _pendingSubtitleSizePercent = 100;
 
     public IMediaPlaybackService PlaybackService => _playback;
     public ISettingsService SettingsService => _settingsService;
@@ -89,7 +91,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public bool ShowOverlayPlaylist => Playlist.IsOpen && (IsFullscreen || IsMiniMode);
     public bool HasAnyOverlayPanelOpen => IsSubtitlePanelOpen || IsAudioPanelOpen || IsRecentPanelOpen || IsSpeedPanelOpen || ShowOverlayPlaylist;
 
-    public event EventHandler<MediaPlayer?>? MediaPlayerChanged;
     public event EventHandler? OpenFileRequested;
     public event EventHandler? OpenFilesRequested;
     public event EventHandler? OpenFolderRequested;
@@ -124,6 +125,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _positionSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         _positionSaveTimer.Tick += async (_, _) => await SaveCurrentPositionAsync();
 
+        // Debounce subtitle size reconfiguration (650ms) so dragging the 3D knob never destroys LibVLC mid-drag!
+        _subtitleResizeDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
+        _subtitleResizeDebounceTimer.Tick += async (_, _) =>
+        {
+            _subtitleResizeDebounceTimer.Stop();
+            await ApplySubtitleSizeAsync(_pendingSubtitleSizePercent);
+        };
+
         ApplySettingsToProperties(_settingsService.Current);
 
         Playlist.PlayItemRequested += async (_, item) => await PlayPlaylistItemAsync(item);
@@ -142,7 +151,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 NotifyLayoutVisibilityChanged();
         };
 
-        _playback.MediaPlayerChanged += OnPlaybackMediaPlayerChanged;
         _playback.PlayingStateChanged += OnPlaybackPlayingStateChanged;
         _playback.TimeChanged += OnPlaybackTimeChanged;
         _playback.LengthChanged += OnPlaybackLengthChanged;
@@ -685,8 +693,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SubtitleSizeDisplay));
         if (!_suppressKnobSync)
         {
+            _pendingSubtitleSizePercent = clamped;
             ShowOsd(LocalizationService.Instance.Format("OsdSubtitleSize", clamped));
-            _ = ApplySubtitleSizeAsync(clamped);
+            _subtitleResizeDebounceTimer.Stop();
+            _subtitleResizeDebounceTimer.Start();
         }
         _ = PersistSettingsAsync();
     }
@@ -833,33 +843,29 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void RefreshTracksOnUi()
     {
-        _dispatcher.BeginInvoke(() =>
+        _ = Task.Run(async () =>
         {
-            _suppressTrackSelection = true;
-            try
+            var (audio, currentAudio, subs, currentSub) = await _playback.QueryTracksAsync().ConfigureAwait(false);
+            await _dispatcher.InvokeAsync(() =>
             {
-                var audio = _playback.GetAudioTracks();
-                var currentAudio = _playback.GetCurrentAudioTrackId();
-                AudioTracks.Clear();
-                foreach (var t in audio) AudioTracks.Add(t);
-                SelectedAudioTrack = AudioTracks.FirstOrDefault(t => t.Id == currentAudio) ?? AudioTracks.FirstOrDefault();
+                if (_disposed) return;
+                _suppressTrackSelection = true;
+                try
+                {
+                    AudioTracks.Clear();
+                    foreach (var t in audio) AudioTracks.Add(t);
+                    SelectedAudioTrack = AudioTracks.FirstOrDefault(t => t.Id == currentAudio) ?? AudioTracks.FirstOrDefault();
 
-                var subs = _playback.GetSubtitleTracks();
-                var currentSub = _playback.GetCurrentSubtitleTrackId();
-                SubtitleTracks.Clear();
-                foreach (var t in subs) SubtitleTracks.Add(t);
-                SelectedSubtitleTrack = SubtitleTracks.FirstOrDefault(t => t.Id == currentSub) ?? SubtitleTracks.FirstOrDefault();
-            }
-            finally
-            {
-                _suppressTrackSelection = false;
-            }
+                    SubtitleTracks.Clear();
+                    foreach (var t in subs) SubtitleTracks.Add(t);
+                    SelectedSubtitleTrack = SubtitleTracks.FirstOrDefault(t => t.Id == currentSub) ?? SubtitleTracks.FirstOrDefault();
+                }
+                finally
+                {
+                    _suppressTrackSelection = false;
+                }
+            });
         });
-    }
-
-    private void OnPlaybackMediaPlayerChanged(object? sender, MediaPlayer? mp)
-    {
-        _dispatcher.BeginInvoke(() => MediaPlayerChanged?.Invoke(this, mp));
     }
 
     private void OnPlaybackPlayingStateChanged(object? sender, bool playing)
@@ -929,8 +935,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         _osdTimer.Stop();
         _positionSaveTimer.Stop();
+        _subtitleResizeDebounceTimer.Stop();
 
-        _playback.MediaPlayerChanged -= OnPlaybackMediaPlayerChanged;
         _playback.PlayingStateChanged -= OnPlaybackPlayingStateChanged;
         _playback.TimeChanged -= OnPlaybackTimeChanged;
         _playback.LengthChanged -= OnPlaybackLengthChanged;

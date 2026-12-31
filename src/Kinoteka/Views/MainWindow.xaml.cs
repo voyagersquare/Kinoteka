@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private WindowState _previousWindowState = WindowState.Normal;
     private Rect _restoreBounds = new(120, 80, 1120, 740);
     private Point _lastMousePosition;
+    private bool _isClosing;
 
     public MainWindow(MainViewModel viewModel)
     {
@@ -35,7 +36,14 @@ public partial class MainWindow : Window
         _idleTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _idleTimer.Tick += OnIdleTimerTick;
 
-        _viewModel.MediaPlayerChanged += (_, mp) => PlayerVideoView.MediaPlayer = mp;
+        _viewModel.PlaybackService.VideoSurfaceBindingHandler = async mp =>
+        {
+            await Dispatcher.InvokeAsync(() =>
+            {
+                if (!_isClosing)
+                    PlayerVideoView.MediaPlayer = mp;
+            });
+        };
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         _viewModel.OpenFileRequested += OnOpenFileRequested;
         _viewModel.OpenFilesRequested += OnOpenFilesRequested;
@@ -479,8 +487,10 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object? sender, CancelEventArgs e)
     {
+        _isClosing = true;
         _idleTimer.Stop();
         RestoreCursor();
+        _viewModel.PlaybackService.VideoSurfaceBindingHandler = null;
         PlayerVideoView.MediaPlayer = null;
 
         if (!_viewModel.IsFullscreen && !_viewModel.IsMiniMode && WindowState == WindowState.Normal)

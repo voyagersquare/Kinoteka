@@ -14,6 +14,8 @@
         WindowStyle="None"
         AllowsTransparency="False"
         ResizeMode="CanResizeWithGrip"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
         Background="{DynamicResource WindowBgBrush}"
         Topmost="{Binding AlwaysOnTop}"
         AllowDrop="True"
